@@ -51,16 +51,29 @@ public class Scheduler {
         nm.createNotificationChannel(info);
     }
 
-    /** Verilen dakika (gün içi) için bir sonraki gelecek zaman. */
-    static long nextOccurrence(int minuteOfDay) {
-        minuteOfDay = ((minuteOfDay % 1440) + 1440) % 1440;
-        Calendar cal = Calendar.getInstance();
-        cal.set(Calendar.HOUR_OF_DAY, minuteOfDay / 60);
-        cal.set(Calendar.MINUTE, minuteOfDay % 60);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-        if (cal.getTimeInMillis() <= System.currentTimeMillis() + 1000) cal.add(Calendar.DAY_OF_YEAR, 1);
-        return cal.getTimeInMillis();
+    /**
+     * İlacın kuralına uyan ve şu andan sonraki ilk zaman. offsetMin ile kaydırılır
+     * (ör. -5 = alarmdan 5 dk önce). Bir daha çalmayacaksa -1.
+     */
+    public static long next(Med m, int offsetMin) {
+        long now = System.currentTimeMillis();
+        Calendar day = Calendar.getInstance();
+        day.set(Calendar.HOUR_OF_DAY, 0);
+        day.set(Calendar.MINUTE, 0);
+        day.set(Calendar.SECOND, 0);
+        day.set(Calendar.MILLISECOND, 0);
+        day.add(Calendar.DAY_OF_YEAR, -1);
+        for (int i = 0; i < 370; i++) {
+            if (m.matchesDay(day)) {
+                Calendar t = (Calendar) day.clone();
+                t.set(Calendar.HOUR_OF_DAY, m.hour);
+                t.set(Calendar.MINUTE, m.minute);
+                long when = t.getTimeInMillis() + offsetMin * 60_000L;
+                if (when > now + 1000) return when;
+            }
+            day.add(Calendar.DAY_OF_YEAR, 1);
+        }
+        return -1;
     }
 
     static PendingIntent alarmIntent(Context c, int id, String type) {
@@ -74,15 +87,19 @@ public class Scheduler {
     }
 
     public static void schedule(Context c, Med m) {
-        int mod = m.hour * 60 + m.minute;
-        set(c, m.id, TYPE_PRE, nextOccurrence(mod - PRE_MINUTES), false);
-        set(c, m.id, TYPE_MAIN, nextOccurrence(mod), true);
+        scheduleType(c, m, TYPE_PRE);
+        scheduleType(c, m, TYPE_MAIN);
     }
 
     public static void scheduleType(Context c, Med m, String type) {
-        int mod = m.hour * 60 + m.minute;
-        if (TYPE_PRE.equals(type)) set(c, m.id, TYPE_PRE, nextOccurrence(mod - PRE_MINUTES), false);
-        else if (TYPE_MAIN.equals(type)) set(c, m.id, TYPE_MAIN, nextOccurrence(mod), true);
+        boolean pre = TYPE_PRE.equals(type);
+        long when = next(m, pre ? -PRE_MINUTES : 0);
+        if (when < 0) {
+            PendingIntent pi = alarmIntent(c, m.id, type);
+            c.getSystemService(AlarmManager.class).cancel(pi);
+            return;
+        }
+        set(c, m.id, type, when, !pre);
     }
 
     public static void snooze(Context c, int id, int minutes) {

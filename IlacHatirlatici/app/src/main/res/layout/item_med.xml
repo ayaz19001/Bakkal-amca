@@ -15,6 +15,8 @@
                 android:textColor="@color/text" android:textSize="20sp" android:textStyle="bold" />
             <TextView android:id="@+id/mg" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:textColor="@color/primary" android:textSize="15sp" android:textStyle="bold" />
+            <TextView android:id="@+id/sched" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:textColor="@color/primary_dark" android:textSize="14sp" />
             <TextView android:id="@+id/note" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginTop="2dp" android:textColor="@color/text_soft" android:textSize="14sp" />
         </LinearLayout>

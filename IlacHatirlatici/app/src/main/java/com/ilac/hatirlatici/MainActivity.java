@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
         adapter.notifyDataSetChanged();
         empty.setVisibility(meds.isEmpty() ? View.VISIBLE : View.GONE);
         subtitle.setText(meds.isEmpty() ? "Hatırlatma kurmak için ilaç ekle"
-                : meds.size() + " ilaç · her gün hatırlatılır");
+                : meds.size() + " ilaç kayıtlı");
     }
 
     /** Arka planda güvenilir çalışma için gereken izinleri sırayla kontrol eder. */
@@ -174,6 +174,10 @@ public class MainActivity extends Activity {
             TextView mg = v.findViewById(R.id.mg);
             mg.setText(m.mgText());
             mg.setVisibility(m.mgText().isEmpty() ? View.GONE : View.VISIBLE);
+            TextView sched = v.findViewById(R.id.sched);
+            long next = Scheduler.next(m, 0);
+            sched.setText(m.scheduleText() + "\n" + (next > 0 ? "Sıradaki: " + Med.formatWhen(next) : "✓ Süresi doldu"));
+            sched.setTextColor(getColor(next > 0 ? R.color.primary_dark : R.color.text_soft));
             TextView note = v.findViewById(R.id.note);
             note.setText(m.note);
             note.setVisibility(m.note == null || m.note.isEmpty() ? View.GONE : View.VISIBLE);

@@ -26,8 +26,37 @@
             <Button android:id="@+id/timeBtn" android:layout_width="match_parent" android:layout_height="80dp"
                 android:background="@drawable/time_chip" android:textColor="@color/primary_dark"
                 android:textSize="40sp" android:textStyle="bold" />
+            <TextView style="@style/Label" android:text="Tekrar" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <Button android:id="@+id/repDaily" style="@style/Chip" android:text="Her gün" />
+                <Button android:id="@+id/repWeekly" style="@style/Chip" android:layout_marginLeft="8dp"
+                    android:text="Belirli günler" />
+                <Button android:id="@+id/repOnce" style="@style/Chip" android:layout_marginLeft="8dp"
+                    android:text="Tek sefer" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/daysRow" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal" />
+
+            <TextView android:id="@+id/startLabel" style="@style/Label" android:text="Başlangıç tarihi" />
+            <Button android:id="@+id/startBtn" style="@style/DateBtn" />
+
+            <LinearLayout android:id="@+id/endBox" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView style="@style/Label" android:text="Bitiş tarihi (isteğe bağlı)" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <Button android:id="@+id/endBtn" style="@style/DateBtn" android:layout_width="0dp"
+                        android:layout_weight="1" />
+                    <Button android:id="@+id/endClear" android:layout_width="wrap_content" android:layout_height="60dp"
+                        android:layout_marginLeft="8dp" android:background="@null" android:text="Kaldır"
+                        android:textAllCaps="false" android:textColor="@color/danger" android:textSize="16sp" />
+                </LinearLayout>
+            </LinearLayout>
+
             <TextView android:id="@+id/timeInfo" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" android:lineSpacingExtra="3dp"
+                android:layout_marginTop="18dp" android:lineSpacingExtra="3dp"
                 android:textColor="@color/text_soft" android:textSize="15sp" />
         </LinearLayout>
     </ScrollView>

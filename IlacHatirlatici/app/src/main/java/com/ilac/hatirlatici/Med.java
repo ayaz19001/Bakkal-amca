@@ -6,7 +6,9 @@ import android.content.SharedPreferences;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -19,6 +21,82 @@ public class Med {
     public String note = "";
     public int hour;
     public int minute;
+
+    public static final String DAILY = "daily";
+    public static final String WEEKLY = "weekly";
+    public static final String ONCE = "once";
+    public static final String[] DAY_SHORT = {"Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"};
+    public static final Locale TR = new Locale("tr", "TR");
+
+    /** Tekrar türü: her gün / haftanın belirli günleri / tek sefer */
+    public String repeat = DAILY;
+    /** Haftanın günleri: bit0 = Pazartesi ... bit6 = Pazar */
+    public int days = 0x7F;
+    /** Başlangıç tarihi (yyyyMMdd), 0 = yok. Tek seferde alarmın tarihi. */
+    public int startDate;
+    /** Bitiş tarihi (yyyyMMdd), 0 = süresiz */
+    public int endDate;
+
+    public static int dateKey(Calendar c) {
+        return c.get(Calendar.YEAR) * 10000 + (c.get(Calendar.MONTH) + 1) * 100 + c.get(Calendar.DAY_OF_MONTH);
+    }
+
+    public static Calendar fromKey(int key) {
+        Calendar c = Calendar.getInstance();
+        c.clear();
+        c.set(key / 10000, (key / 100) % 100 - 1, key % 100);
+        return c;
+    }
+
+    /** Pazartesi = 0 ... Pazar = 6 */
+    public static int weekdayIndex(Calendar c) {
+        return (c.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+    }
+
+    /** Bu takvim gününde alarm çalmalı mı? */
+    public boolean matchesDay(Calendar day) {
+        int k = dateKey(day);
+        if (ONCE.equals(repeat)) return k == startDate;
+        if (startDate > 0 && k < startDate) return false;
+        if (endDate > 0 && k > endDate) return false;
+        if (WEEKLY.equals(repeat)) return (days & (1 << weekdayIndex(day))) != 0;
+        return true;
+    }
+
+    public static String formatDate(int key, boolean withWeekday) {
+        return new SimpleDateFormat(withWeekday ? "d MMMM yyyy, EEEE" : "d MMM yyyy", TR)
+                .format(fromKey(key).getTime());
+    }
+
+    public static String formatWhen(long millis) {
+        Calendar t = Calendar.getInstance();
+        t.setTimeInMillis(millis);
+        Calendar today = Calendar.getInstance();
+        int diff = dateKey(t) == dateKey(today) ? 0 : -1;
+        today.add(Calendar.DAY_OF_YEAR, 1);
+        if (dateKey(t) == dateKey(today)) diff = 1;
+        String time = new SimpleDateFormat("HH:mm", TR).format(t.getTime());
+        if (diff == 0) return "Bugün " + time;
+        if (diff == 1) return "Yarın " + time;
+        return new SimpleDateFormat("d MMMM EEEE", TR).format(t.getTime()) + " " + time;
+    }
+
+    /** "Her gün", "Pt, Ça, Cu", "21 Ara 2026 (tek sefer)" + bitiş bilgisi */
+    public String scheduleText() {
+        if (ONCE.equals(repeat)) return formatDate(startDate, false) + " (tek sefer)";
+        String s;
+        if (WEEKLY.equals(repeat) && days != 0x7F) {
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < 7; i++) if ((days & (1 << i)) != 0) b.append(b.length() > 0 ? ", " : "").append(DAY_SHORT[i]);
+            s = b.toString();
+        } else {
+            s = "Her gün";
+        }
+        int today = dateKey(Calendar.getInstance());
+        if (startDate > today) s += " · " + formatDate(startDate, false) + "'dan itibaren";
+        if (endDate > 0) s += " · " + formatDate(endDate, false) + " bitiş";
+        return s;
+    }
 
     public String timeText() {
         return String.format(Locale.US, "%02d:%02d", hour, minute);
@@ -60,6 +138,10 @@ public class Med {
                 m.note = o.optString("note");
                 m.hour = o.optInt("hour");
                 m.minute = o.optInt("minute");
+                m.repeat = o.optString("repeat", DAILY);
+                m.days = o.optInt("days", 0x7F);
+                m.startDate = o.optInt("startDate", 0);
+                m.endDate = o.optInt("endDate", 0);
                 list.add(m);
             }
         } catch (Exception ignored) {
@@ -103,6 +185,10 @@ public class Med {
                 o.put("note", m.note);
                 o.put("hour", m.hour);
                 o.put("minute", m.minute);
+                o.put("repeat", m.repeat);
+                o.put("days", m.days);
+                o.put("startDate", m.startDate);
+                o.put("endDate", m.endDate);
                 arr.put(o);
             }
         } catch (Exception ignored) {

@@ -7,7 +7,8 @@ Basit ilaç hatırlatma uygulaması. Hazır APK: **`IlacHatirlatici.apk`**
 - Saatten **5 dakika önce** bildirim
 - **Tam vaktinde alarm** çalar (alarm sesi + titreşim, kilit ekranında tam ekran açılır)
 - Alarm ekranında **"İlacımı aldım"** / **"5 dakika ertele"**
-- Her gün tekrarlanır; uygulama kapalıyken ve telefon yeniden başlatılınca da çalışır
+- Tekrar: her gün, haftanın belirli günleri veya tek sefer; başlangıç ve bitiş tarihi seçilebilir
+- Uygulama kapalıyken ve telefon yeniden başlatılınca da çalışır
 - 5 dk boyunca alarma dokunulmazsa susar ve "İlacını aldın mı?" bildirimi bırakır
 
 ## Kurulum
