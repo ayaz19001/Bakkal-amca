@@ -1,7 +1,6 @@
 package com.ilac.hatirlatici;
 
 import android.app.Activity;
-import android.app.KeyguardManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -69,16 +68,13 @@ public class AlarmActivity extends Activity {
         note.setVisibility(m.note == null || m.note.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
+    /** Alarmı doğrudan durdurur (servisi kapatır: ses + titreşim + bildirim gider). */
     private void send(String action) {
-        Intent i = new Intent(this, AlarmService.class).setAction(action).putExtra("id", id);
-        try {
-            startService(i);
-        } catch (Exception ignored) {
+        if (AlarmService.ACTION_SNOOZE.equals(action)) {
+            Scheduler.snooze(this, id, 5);
+            android.widget.Toast.makeText(this, "5 dakika ertelendi", android.widget.Toast.LENGTH_SHORT).show();
         }
-        if (Build.VERSION.SDK_INT >= 26) {
-            KeyguardManager km = getSystemService(KeyguardManager.class);
-            if (km != null && !km.isKeyguardLocked()) { /* kilit yok, sadece kapat */ }
-        }
+        AlarmService.stopAlarm(this);
         finish();
     }
 

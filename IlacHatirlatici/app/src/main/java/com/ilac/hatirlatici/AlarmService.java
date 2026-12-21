@@ -34,6 +34,13 @@ public class AlarmService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int currentId = 0;
 
+    /** Her durumda alarmı susturur ve servisi kapatır. */
+    public static void stopAlarm(Context c) {
+        c.stopService(new Intent(c, AlarmService.class));
+        c.getSystemService(NotificationManager.class).cancel(NOTIF_ID);
+        c.sendBroadcast(new Intent(BROADCAST_DONE).setPackage(c.getPackageName()));
+    }
+
     @Override
     public IBinder onBind(Intent intent) {
         return null;
@@ -91,11 +98,11 @@ public class AlarmService extends Service {
         PendingIntent full = PendingIntent.getActivity(this, m.id, alarmActivityIntent(this, m.id),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        Intent taken = new Intent(this, AlarmService.class).setAction(ACTION_TAKEN).putExtra("id", m.id);
-        Intent snooze = new Intent(this, AlarmService.class).setAction(ACTION_SNOOZE).putExtra("id", m.id);
-        PendingIntent takenPi = PendingIntent.getService(this, 1, taken,
+        Intent taken = new Intent(this, AlarmReceiver.class).setAction(ACTION_TAKEN).putExtra("id", m.id);
+        Intent snooze = new Intent(this, AlarmReceiver.class).setAction(ACTION_SNOOZE).putExtra("id", m.id);
+        PendingIntent takenPi = PendingIntent.getBroadcast(this, 1, taken,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        PendingIntent snoozePi = PendingIntent.getService(this, 2, snooze,
+        PendingIntent snoozePi = PendingIntent.getBroadcast(this, 2, snooze,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         String text = m.title() + (m.note == null || m.note.isEmpty() ? "" : "\nNot: " + m.note);
@@ -110,7 +117,7 @@ public class AlarmService extends Service {
                 .setOngoing(true)
                 .setFullScreenIntent(full, true)
                 .setContentIntent(full)
-                .addAction(new Notification.Action.Builder(null, "Aldım", takenPi).build())
+                .addAction(new Notification.Action.Builder(null, "Durdur", takenPi).build())
                 .addAction(new Notification.Action.Builder(null, "5 dk ertele", snoozePi).build())
                 .build();
     }
@@ -204,6 +211,7 @@ public class AlarmService extends Service {
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         stopRinging();
+        stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();
     }
 }

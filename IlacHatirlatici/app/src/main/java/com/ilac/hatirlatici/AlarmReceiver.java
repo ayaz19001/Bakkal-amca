@@ -12,6 +12,16 @@ public class AlarmReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent intent) {
         int id = intent.getIntExtra("id", 0);
+        String action = intent.getAction();
+        if (AlarmService.ACTION_TAKEN.equals(action)) {
+            AlarmService.stopAlarm(c);
+            return;
+        }
+        if (AlarmService.ACTION_SNOOZE.equals(action)) {
+            Scheduler.snooze(c, id, 5);
+            AlarmService.stopAlarm(c);
+            return;
+        }
         String type = intent.getStringExtra("type");
         Med m = Med.get(c, id);
         if (m == null) return;

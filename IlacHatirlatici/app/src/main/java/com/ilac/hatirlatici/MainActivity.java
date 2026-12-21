@@ -104,6 +104,10 @@ public class MainActivity extends Activity {
             showWarn("Alarm ekranının kilit ekranında açılması için tam ekran bildirim iznini ver.", "İzin ver", () ->
                     safeStart(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
                             Uri.parse("package:" + getPackageName()))));
+        } else if (!Settings.canDrawOverlays(this)) {
+            showWarn("Alarm çalınca uygulamanın otomatik açılması için \"Diğer uygulamaların üzerinde göster\" iznini ver.",
+                    "İzin ver", () -> safeStart(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + getPackageName()))));
         } else if (!pm.isIgnoringBatteryOptimizations(getPackageName())) {
             showWarn("Uygulama kapalıyken de alarmın kesin çalması için pil kısıtlamasını kaldır.", "Kısıtlamayı kaldır", () ->
                     safeStart(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
