@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@color/primary_dark" android:orientation="vertical"
+        android:paddingLeft="22dp" android:paddingRight="22dp" android:paddingTop="20dp" android:paddingBottom="22dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="İlaçlarım" android:textColor="#FFFFFF" android:textSize="30sp" android:textStyle="bold" />
+        <TextView android:id="@+id/subtitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textColor="#CDE8E4" android:textSize="15sp" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/warn" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_margin="14dp" android:background="@drawable/warn_bg" android:orientation="vertical"
+        android:padding="14dp" android:visibility="gone">
+        <TextView android:id="@+id/warnText" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#6B4E00" android:textSize="15sp" />
+        <Button android:id="@+id/warnBtn" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:background="@drawable/btn_primary" android:textColor="#FFFFFF"
+            android:paddingLeft="18dp" android:paddingRight="18dp" android:textAllCaps="false" android:textSize="15sp" />
+    </LinearLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ListView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:divider="@null" android:dividerHeight="0dp" android:clipToPadding="false"
+            android:paddingTop="6dp" android:paddingBottom="12dp" />
+        <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:padding="40dp" android:lineSpacingExtra="6dp"
+            android:text="Henüz ilaç eklemedin.\n\nAşağıdaki &#171;İlaç Ekle&#187; butonuna bas."
+            android:textColor="@color/text_soft" android:textSize="18sp" android:visibility="gone" />
+    </FrameLayout>
+
+    <Button android:id="@+id/addBtn" android:layout_width="match_parent" android:layout_height="68dp"
+        android:layout_margin="16dp" android:background="@drawable/btn_primary"
+        android:text="＋  İlaç Ekle" android:textAllCaps="false" android:textColor="#FFFFFF"
+        android:textSize="22sp" android:textStyle="bold" android:elevation="4dp" />
+</LinearLayout>
