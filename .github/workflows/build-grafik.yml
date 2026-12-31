@@ -77,6 +77,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete grafik-latest --yes --cleanup-tag || true
-          gh release create grafik-latest GrafikAnaliz.ipa --target "$GITHUB_SHA" --latest=false \
+          gh release create grafik-latest GrafikAnaliz.ipa shots/home.png shots/result.png --target "$GITHUB_SHA" --latest=false \
             --title "Grafik Analiz (son derleme)" \
-            --notes "Otomatik derleme: ${GITHUB_SHA::7}. İmzasız IPA — ESign / Sideloadly kendi sertifikanla imzalar."
+            --notes "Otomatik derleme: ${GITHUB_SHA::7}. İmzasız IPA — ESign / Sideloadly kendi sertifikanla imzalar. result.png örnek veridir."
