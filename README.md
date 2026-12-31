@@ -60,3 +60,6 @@ Apple hiçbir uygulamaya telefonu "tamamen" kontrol etme izni vermez:
 - `BakkalAmca/Core/SpeechManager.swift` – ses tanıma ve konuşma
 - `BakkalAmca/Core/CameraManager.swift` – kamera
 - `BakkalAmca/Views/AmcaFaceView.swift` – sakallı, göz kırpan, konuşan yüz
+
+## Ek uygulama: Grafik Analiz
+MT5 ekran görüntüsünden BUY/SELL olasılığı ve nedenleri: [GrafikAnaliz/README.md](GrafikAnaliz/README.md)

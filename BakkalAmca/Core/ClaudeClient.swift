@@ -51,10 +51,14 @@ final class ClaudeClient {
             // Güvenlik sınıflandırıcısı reddederse sunucu otomatik yedek modele geçer
             "fallbacks": "default"
         ]
+        return try await post(body)
+    }
 
+    /// Hazır gövdeyi gönderir; geçici hatalarda tekrar dener.
+    func post(_ body: [String: Any], timeout: TimeInterval = 180) async throws -> [String: Any] {
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
-        request.timeoutInterval = 180
+        request.timeoutInterval = timeout
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         request.setValue(apiKey, forHTTPHeaderField: "x-api-key")
         request.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
@@ -88,7 +92,7 @@ final class ClaudeClient {
 
 extension UIImage {
     /// Görseli küçültüp JPEG base64'e çevirir (Claude'a göndermek için).
-    func amcaJPEGBase64(maxSide: CGFloat = 1280) -> String? {
+    func amcaJPEGBase64(maxSide: CGFloat = 1280, quality: CGFloat = 0.7) -> String? {
         let longest = max(size.width, size.height)
         let scale = longest > maxSide ? maxSide / longest : 1
         let newSize = CGSize(width: floor(size.width * scale), height: floor(size.height * scale))
@@ -97,6 +101,6 @@ extension UIImage {
         let resized = UIGraphicsImageRenderer(size: newSize, format: format).image { _ in
             self.draw(in: CGRect(origin: .zero, size: newSize))
         }
-        return resized.jpegData(compressionQuality: 0.7)?.base64EncodedString()
+        return resized.jpegData(compressionQuality: quality)?.base64EncodedString()
     }
 }

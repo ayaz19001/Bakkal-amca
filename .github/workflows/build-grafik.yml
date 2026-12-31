@@ -1,0 +1,82 @@
+name: Build Grafik Analiz IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'GrafikAnaliz/**'
+      - 'BakkalAmca/Core/AIProvider.swift'
+      - 'BakkalAmca/Core/ClaudeClient.swift'
+      - 'BakkalAmca/Core/GeminiClient.swift'
+      - 'BakkalAmca/Core/Keychain.swift'
+      - '.github/workflows/build-grafik.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: GrafikAnaliz
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate Xcode project
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project GrafikAnaliz.xcodeproj -scheme GrafikAnaliz -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log | grep -E "error:|warning: .*swift|BUILD" 
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/GrafikAnaliz.app Payload/
+          xattr -cr Payload
+          ditto -c -k --sequesterRsrc --keepParent Payload GrafikAnaliz.ipa
+          ls -l GrafikAnaliz.ipa
+
+      - name: Simulator smoke test (screenshots)
+        run: |
+          xcodebuild -project GrafikAnaliz.xcodeproj -scheme GrafikAnaliz -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath simbuild \
+            CODE_SIGNING_ALLOWED=NO build > sim.log 2>&1 || { grep error: sim.log; exit 1; }
+          ID=$(xcrun simctl list devices available | grep iPhone | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" simbuild/Build/Products/Debug-iphonesimulator/GrafikAnaliz.app
+          mkdir shots
+          xcrun simctl launch "$ID" com.bakkalamca.grafik; sleep 12
+          xcrun simctl io "$ID" screenshot shots/home.png
+          xcrun simctl terminate "$ID" com.bakkalamca.grafik
+          xcrun simctl launch "$ID" com.bakkalamca.grafik -demo; sleep 8
+          xcrun simctl io "$ID" screenshot shots/result.png
+          xcrun simctl terminate "$ID" com.bakkalamca.grafik   # çökmüşse burada hata verir
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grafik-screenshots
+          path: GrafikAnaliz/shots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GrafikAnaliz-ipa
+          path: GrafikAnaliz/GrafikAnaliz.ipa
+
+      - name: Publish release (grafik-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete grafik-latest --yes --cleanup-tag || true
+          gh release create grafik-latest GrafikAnaliz.ipa --target "$GITHUB_SHA" --latest=false \
+            --title "Grafik Analiz (son derleme)" \
+            --notes "Otomatik derleme: ${GITHUB_SHA::7}. İmzasız IPA — ESign / Sideloadly kendi sertifikanla imzalar."
