@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'GrafikAnaliz/**', '.github/workflows/build-grafik.yml']
 
 permissions:
   contents: write
